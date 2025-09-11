@@ -1,0 +1,403 @@
+definitions:
+  structs.AnalyticsResponse:
+    properties:
+      clicks:
+        items:
+          $ref: '#/definitions/structs.ClickAnalyticsData'
+        type: array
+      created_at:
+        type: string
+      expires_at:
+        type: string
+      is_active:
+        type: boolean
+      original_url:
+        type: string
+      short_code:
+        type: string
+      summary:
+        $ref: '#/definitions/structs.AnalyticsSummary'
+      total_clicks:
+        type: integer
+    type: object
+  structs.AnalyticsSummary:
+    properties:
+      click_timeline:
+        items:
+          $ref: '#/definitions/structs.ClickTimelineData'
+        type: array
+      device_breakdown:
+        $ref: '#/definitions/structs.DeviceBreakdown'
+      top_browsers:
+        items:
+          $ref: '#/definitions/structs.BrowserCount'
+        type: array
+      top_countries:
+        items:
+          $ref: '#/definitions/structs.CountryCount'
+        type: array
+      top_os:
+        items:
+          $ref: '#/definitions/structs.OSCount'
+        type: array
+      top_user_agents:
+        items:
+          $ref: '#/definitions/structs.UserAgentCount'
+        type: array
+      total_clicks:
+        type: integer
+      unique_ips:
+        type: integer
+    type: object
+  structs.ApiError:
+    properties:
+      message:
+        type: string
+    type: object
+  structs.BrowserCount:
+    properties:
+      browser:
+        type: string
+      count:
+        type: integer
+    type: object
+  structs.ClickAnalyticsData:
+    properties:
+      browser:
+        type: string
+      city:
+        type: string
+      clicked_at:
+        type: string
+      country:
+        type: string
+      device_type:
+        type: string
+      id:
+        type: integer
+      ip_address:
+        type: string
+      os:
+        type: string
+      referer:
+        type: string
+      user_agent:
+        type: string
+    type: object
+  structs.ClickTimelineData:
+    properties:
+      count:
+        type: integer
+      date:
+        type: string
+    type: object
+  structs.CountryCount:
+    properties:
+      count:
+        type: integer
+      country:
+        type: string
+    type: object
+  structs.Delivery:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      email:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+      region:
+        type: string
+      zip:
+        type: string
+    type: object
+  structs.DeviceBreakdown:
+    properties:
+      desktop:
+        type: integer
+      mobile:
+        type: integer
+      other:
+        type: integer
+      tablet:
+        type: integer
+    type: object
+  structs.ErrorResponse:
+    properties:
+      code:
+        type: integer
+      error:
+        type: string
+      message:
+        type: string
+    type: object
+  structs.Item:
+    properties:
+      brand:
+        type: string
+      chrt_id:
+        type: integer
+      name:
+        type: string
+      nm_id:
+        type: integer
+      price:
+        type: integer
+      rid:
+        type: string
+      sale:
+        type: integer
+      size:
+        type: string
+      status:
+        type: integer
+      total_price:
+        type: integer
+      track_number:
+        type: string
+    type: object
+  structs.OSCount:
+    properties:
+      count:
+        type: integer
+      os:
+        type: string
+    type: object
+  structs.Order:
+    properties:
+      customer_id:
+        type: string
+      date_created:
+        type: string
+      delivery:
+        $ref: '#/definitions/structs.Delivery'
+      delivery_service:
+        type: string
+      entry:
+        type: string
+      internal_signature:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/structs.Item'
+        type: array
+      locale:
+        type: string
+      oof_shard:
+        type: string
+      order_uid:
+        type: string
+      payment:
+        $ref: '#/definitions/structs.Payment'
+      shardkey:
+        type: string
+      sm_id:
+        type: integer
+      track_number:
+        type: string
+    type: object
+  structs.Payment:
+    properties:
+      amount:
+        type: integer
+      bank:
+        type: string
+      currency:
+        type: string
+      custom_fee:
+        type: integer
+      delivery_cost:
+        type: integer
+      goods_total:
+        type: integer
+      payment_dt:
+        type: integer
+      provider:
+        type: string
+      request_id:
+        type: string
+      transaction:
+        type: string
+    type: object
+  structs.ShortenRequest:
+    properties:
+      custom_code:
+        type: string
+      expires_at:
+        description: ISO 8601 format
+        type: string
+      url:
+        type: string
+    required:
+    - url
+    type: object
+  structs.ShortenResponse:
+    properties:
+      created_at:
+        type: string
+      expires_at:
+        type: string
+      original_url:
+        type: string
+      short_code:
+        type: string
+      short_url:
+        type: string
+    type: object
+  structs.UserAgentCount:
+    properties:
+      count:
+        type: integer
+      user_agent:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /analytics/{short_url}:
+    get:
+      description: Retrieves analytics data for the specified short URL
+      parameters:
+      - description: Short URL code
+        in: path
+        name: short_url
+        required: true
+        type: string
+      - default: 100
+        description: Limit number of click records returned
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/structs.AnalyticsResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+      summary: Get analytics for a short URL
+      tags:
+      - url-shortener
+  /api/orders/{uid}:
+    get:
+      operationId: get-order-by-id
+      parameters:
+      - description: Order uid
+        in: path
+        name: uid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Order obtained
+          schema:
+            $ref: '#/definitions/structs.Order'
+        "404":
+          description: Order not found
+          schema:
+            $ref: '#/definitions/structs.ApiError'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/structs.ApiError'
+      summary: Get order by uid
+      tags:
+      - purchases
+  /info/{short_url}:
+    get:
+      description: Retrieves basic information about a short URL without detailed
+        analytics
+      parameters:
+      - description: Short URL code
+        in: path
+        name: short_url
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/structs.ShortenResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+      summary: Get short URL information
+      tags:
+      - url-shortener
+  /s/{short_url}:
+    get:
+      description: Redirects to the original URL associated with the short code
+      parameters:
+      - description: Short URL code
+        in: path
+        name: short_url
+        required: true
+        type: string
+      responses:
+        "302":
+          description: Redirect
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+      summary: Redirect to original URL
+      tags:
+      - url-shortener
+  /shorten:
+    post:
+      consumes:
+      - application/json
+      description: Creates a shortened URL from the provided original URL
+      parameters:
+      - description: Shorten request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/structs.ShortenRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/structs.ShortenResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/structs.ErrorResponse'
+      summary: Create a short URL
+      tags:
+      - url-shortener
+swagger: "2.0"
